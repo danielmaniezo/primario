@@ -5,7 +5,7 @@
   <id>urn:primario:catalogo</id>
   <title>Primário</title>
   <subtitle>Finanças públicas, mercados e o resto que importa</subtitle>
-  <updated>2026-12-10T10:52:36-03:00</updated>
+  <updated>2026-12-10T10:53:19-03:00</updated>
   <author><name>Primário</name></author>
   <link rel="self" href="https://danielmaniezo.github.io/primario/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="https://danielmaniezo.github.io/primario/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
