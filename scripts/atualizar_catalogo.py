@@ -3,6 +3,7 @@
 
 Lê as edições em edicoes/ (Primario_AAAA-MM-DD.epub, .pdf e .jpg da capa),
 mantém só as mais recentes e gera opds.xml (para o KOReader) e index.html.
+Os EPUBs avulsos em leituras/ também entram no catálogo e nunca são podados.
 
 Uso: python3 scripts/atualizar_catalogo.py [--manter 14]
 """
@@ -10,12 +11,14 @@ import argparse
 import datetime as dt
 import html
 import re
+import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 BASE_URL = "https://danielmaniezo.github.io/primario/"
 RAIZ = Path(__file__).resolve().parent.parent
 EDICOES = RAIZ / "edicoes"
+LEITURAS = RAIZ / "leituras"
 PADRAO = re.compile(r"^Primario_(\d{4}-\d{2}-\d{2})\.(epub|pdf|jpg)$")
 
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
@@ -42,6 +45,28 @@ def listar_edicoes():
     return dict(sorted(edicoes.items(), reverse=True))
 
 
+def titulo_epub(arq: Path) -> str:
+    """Lê o dc:title do EPUB; se falhar, usa o nome do arquivo."""
+    try:
+        with zipfile.ZipFile(arq) as z:
+            for nome in z.namelist():
+                if nome.endswith(".opf"):
+                    m = re.search(r"<dc:title[^>]*>(.*?)</dc:title>",
+                                  z.read(nome).decode("utf-8"), re.S)
+                    if m:
+                        return html.unescape(m.group(1).strip())
+    except Exception:
+        pass
+    return arq.stem.replace("_", " ")
+
+
+def listar_leituras():
+    if not LEITURAS.exists():
+        return []
+    arqs = sorted(LEITURAS.glob("*.epub"), key=lambda a: a.stat().st_mtime, reverse=True)
+    return [(arq, titulo_epub(arq)) for arq in arqs]
+
+
 def podar(edicoes, manter):
     datas = list(edicoes)
     for data in datas[manter:]:
@@ -51,7 +76,7 @@ def podar(edicoes, manter):
     return edicoes
 
 
-def gerar_opds(edicoes, agora):
+def gerar_opds(edicoes, leituras, agora):
     entradas = []
     for data, arqs in edicoes.items():
         d = dt.date.fromisoformat(data)
@@ -79,6 +104,15 @@ def gerar_opds(edicoes, agora):
     <content type="text">{escape("Edição de " + por_extenso(d))}</content>
 {chr(10).join(links)}
   </entry>""")
+    for arq, titulo in leituras:
+        entradas.append(f"""  <entry>
+    <title>{escape("Leitura — " + titulo)}</title>
+    <id>urn:primario:leitura:{escape(arq.stem)}</id>
+    <updated>{agora}</updated>
+    <author><name>Primário</name></author>
+    <content type="text">Leitura avulsa</content>
+    <link rel="http://opds-spec.org/acquisition" href="{BASE_URL}leituras/{arq.name}" type="{TIPOS['epub']}" title="EPUB"/>
+  </entry>""")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"
       xmlns:dc="http://purl.org/dc/terms/"
@@ -95,7 +129,7 @@ def gerar_opds(edicoes, agora):
 """
 
 
-def gerar_index(edicoes):
+def gerar_index(edicoes, leituras):
     itens = []
     for data, arqs in edicoes.items():
         d = dt.date.fromisoformat(data)
@@ -104,6 +138,13 @@ def gerar_index(edicoes):
             for e in ("epub", "pdf") if e in arqs
         )
         itens.append(f"<li>{html.escape(por_extenso(d))} — {links}</li>")
+    secao_leituras = ""
+    if leituras:
+        lis = "\n".join(
+            f'<li><a href="{BASE_URL}leituras/{arq.name}">{html.escape(titulo)}</a></li>'
+            for arq, titulo in leituras
+        )
+        secao_leituras = f"<h2>Leituras</h2>\n<ul>\n{lis}\n</ul>\n"
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><title>Primário</title>
@@ -118,7 +159,7 @@ li{{margin:.4em 0}}a{{color:#000}}</style></head>
 <ul>
 {chr(10).join(itens)}
 </ul>
-</body></html>
+{secao_leituras}</body></html>
 """
 
 
@@ -129,10 +170,12 @@ def main():
     args = ap.parse_args()
     EDICOES.mkdir(exist_ok=True)
     edicoes = podar(listar_edicoes(), args.manter)
+    leituras = listar_leituras()
     agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="seconds")
-    (RAIZ / "opds.xml").write_text(gerar_opds(edicoes, agora), encoding="utf-8")
-    (RAIZ / "index.html").write_text(gerar_index(edicoes), encoding="utf-8")
+    (RAIZ / "opds.xml").write_text(gerar_opds(edicoes, leituras, agora), encoding="utf-8")
+    (RAIZ / "index.html").write_text(gerar_index(edicoes, leituras), encoding="utf-8")
     print(f"{len(edicoes)} edição(ões) no catálogo: {', '.join(edicoes) or 'nenhuma'}")
+    print(f"{len(leituras)} leitura(s) avulsa(s)")
 
 
 if __name__ == "__main__":
