@@ -5,10 +5,22 @@
   <id>urn:primario:catalogo</id>
   <title>Primário</title>
   <subtitle>Finanças públicas, mercados e o resto que importa</subtitle>
-  <updated>2026-12-13T18:54:59-03:00</updated>
+  <updated>2026-12-14T06:52:46-03:00</updated>
   <author><name>Primário</name></author>
   <link rel="self" href="https://danielmaniezo.github.io/primario/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="https://danielmaniezo.github.io/primario/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <title>Primário — segunda-feira, 14 de dezembro de 2026</title>
+    <id>urn:primario:2026-12-14</id>
+    <updated>2026-12-14T07:00:00-03:00</updated>
+    <author><name>Primário</name></author>
+    <dc:language>pt-BR</dc:language>
+    <content type="text">Edição de segunda-feira, 14 de dezembro de 2026</content>
+    <link rel="http://opds-spec.org/acquisition" href="https://danielmaniezo.github.io/primario/edicoes/Primario_2026-12-14.epub" type="application/epub+zip" title="EPUB"/>
+    <link rel="http://opds-spec.org/acquisition" href="https://danielmaniezo.github.io/primario/edicoes/Primario_2026-12-14.pdf" type="application/pdf" title="PDF"/>
+    <link rel="http://opds-spec.org/image" href="https://danielmaniezo.github.io/primario/edicoes/Primario_2026-12-14.jpg" type="image/jpeg"/>
+    <link rel="http://opds-spec.org/image/thumbnail" href="https://danielmaniezo.github.io/primario/edicoes/Primario_2026-12-14.jpg" type="image/jpeg"/>
+  </entry>
   <entry>
     <title>Primário — domingo, 13 de dezembro de 2026</title>
     <id>urn:primario:2026-12-13</id>
@@ -60,7 +72,7 @@
   <entry>
     <title>Leitura — The Definitive Shadow Work Guide (By a Jungian Therapist)</title>
     <id>urn:primario:leitura:Jung_Shadow_Work_Guide</id>
-    <updated>2026-12-13T18:54:59-03:00</updated>
+    <updated>2026-12-14T06:52:46-03:00</updated>
     <author><name>Primário</name></author>
     <content type="text">Leitura avulsa</content>
     <link rel="http://opds-spec.org/acquisition" href="https://danielmaniezo.github.io/primario/leituras/Jung_Shadow_Work_Guide.epub" type="application/epub+zip" title="EPUB"/>
